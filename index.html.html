@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snow Music Player</title>
+    <style>
+        /* Cursor Personalizado (Apenas para Computador) */
+        @media (min-width: 769px) {
+            * { cursor: none !important; }
+            #custom-cursor {
+                width: 20px;
+                height: 20px;
+                background: white;
+                border-radius: 50%;
+                position: fixed;
+                pointer-events: none;
+                z-index: 9999;
+                mix-blend-mode: difference;
+                transition: transform 0.15s ease-out;
+            }
+        }
+
+        /* Esconde o cursor customizado no Mobile */
+        @media (max-width: 768px) {
+            #custom-cursor { display: none; }
+        }
+
+        body {
+            background: #000;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Efeito de Neve */
+        .neve {
+            position: absolute;
+            top: -10px;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: queda linear infinite;
+        }
+        @keyframes queda {
+            to { transform: translateY(110vh); }
+        }
+
+        .container {
+            z-index: 10;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 50px;
+            border-radius: 30px;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+            width: 90%;
+            max-width: 450px;
+        }
+
+        h1 { margin-bottom: 10px; font-weight: 300; letter-spacing: 2px; }
+        p { font-size: 14px; opacity: 0.6; margin-bottom: 25px; }
+
+        input {
+            padding: 15px 20px;
+            width: 80%;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            text-align: center;
+            font-size: 16px;
+            outline: none;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+
+        input:focus { border-color: white; background: rgba(255, 255, 255, 0.2); }
+
+        button {
+            padding: 15px 50px;
+            border-radius: 50px;
+            border: none;
+            background: white;
+            color: black;
+            font-weight: bold;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            background: #e0e0e0;
+        }
+
+        #status { margin-top: 15px; color: #4bb543; font-weight: bold; min-height: 20px; }
+
+        .credits {
+            position: fixed;
+            bottom: 20px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.4);
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="custom-cursor"></div>
+
+    <div class="container">
+        <h1>YouTube Player</h1>
+        <p>Insira o link da música ou vídeo abaixo:</p>
+        
+        <input type="text" id="link-youtube" placeholder="https://youtube.com..." autocomplete="off">
+        <br>
+        <button onclick="irParaYoutube()">Abrir Música</button>
+        
+        <div id="status"></div>
+    </div>
+
+    <div class="credits">
+        Desenvolvido por <b>Miguel Machado</b>
+    </div>
+
+    <script>
+        // Lógica do Cursor
+        const cursor = document.getElementById('custom-cursor');
+        
+        if (window.innerWidth > 768) {
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.left = e.clientX - 10 + 'px';
+                cursor.style.top = e.clientY - 10 + 'px';
+            });
+
+            const interactives = document.querySelectorAll('button, input');
+            interactives.forEach(el => {
+                el.addEventListener('mouseenter', () => cursor.style.transform = 'scale(2.5)');
+                el.addEventListener('mouseleave', () => cursor.style.transform = 'scale(1)');
+            });
+        }
+
+        // Gerador de Neve
+        function criarNeve() {
+            for (let i = 0; i < 60; i++) {
+                let floco = document.createElement('div');
+                floco.className = 'neve';
+                floco.style.left = Math.random() * 100 + 'vw';
+                let size = Math.random() * 4 + 2 + 'px';
+                floco.style.width = size;
+                floco.style.height = size;
+                floco.style.opacity = Math.random();
+                floco.style.animationDuration = Math.random() * 3 + 3 + 's';
+                floco.style.animationDelay = Math.random() * 5 + 's';
+                document.body.appendChild(floco);
+            }
+        }
+        criarNeve();
+
+        // Lógica de Redirecionamento
+        function irParaYoutube() {
+            const input = document.getElementById('link-youtube');
+            const url = input.value.trim(); // .trim() remove espaços vazios acidentais
+            const status = document.getElementById('status');
+
+            if (url.includes("youtube.com") || url.includes("youtu.be")) {
+                status.innerText = "Abrindo em uma nova aba...";
+                
+                // Abre em nova aba para garantir que o redirecionamento funcione
+                window.open(url, '_blank');
+
+                // Limpa o input e o status após 2 segundos
+                setTimeout(() => {
+                    status.innerText = "";
+                    input.value = "";
+                }, 2000);
+            } else {
+                status.style.color = "#ff4444";
+                status.innerText = "Erro: Link inválido!";
+                setTimeout(() => { status.innerText = ""; status.style.color = "#4bb543"; }, 3000);
+            }
+        }
+
+        // Atalho tecla Enter
+        document.getElementById('link-youtube').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') irParaYoutube();
+        });
+    </script>
+
+</body>
+</html>
